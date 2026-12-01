@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrderFlow - Suivi des Commandes Clients</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="h-full text-slate-800 font-sans antialiased flex flex-col">
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-100">
+          <i data-lucide="package-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">OrderFlow</h1>
+          <p class="text-xs text-slate-500 font-medium">Suivi des Commandes Clients</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-export" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Exporter CSV</span>
+        </button>
+        <button id="btn-open-modal" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-sm shadow-indigo-200 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Nouvelle Commande</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <!-- KPI Metrics Section -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+      <!-- Total Commandes -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Commandes</span>
+          <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="stat-total-orders">0</div>
+        <p class="text-xs text-slate-500 mt-1">Enregistrées au total</p>
+      </div>
+
+      <!-- Chiffre d'Affaires -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Chiffre d'Affaires</span>
+          <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+            <i data-lucide="badge-euro" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="text-2xl font-bold text-slate-900" id="stat-total-revenue">0 €</div>
+        <p class="text-xs text-slate-500 mt-1" id="stat-avg-order">Moyenne : 0 €</p>
+      </div>
+
+      <!-- En attente -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">En attente</span>
+          <div class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="text-2xl font-bold text-amber-600" id="stat-pending-orders">0</div>
+        <p class="text-xs text-slate-500 mt-1" id="stat-pending-amount">0 € à expédier</p>
+      </div>
+
+      <!-- Livrées -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Livrées</span>
+          <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="text-2xl font-bold text-emerald-600" id="stat-delivered-orders">0</div>
+        <p class="text-xs text-slate-500 mt-1" id="stat-delivered-rate">Taux : 0%</p>
+      </div>
+
+      <!-- Annulées -->
+      <div class="col-span-2 lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between text-slate-500 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-rose-700">Annulées</span>
+          <div class="p-2 bg-rose-50 text-rose-600 rounded-lg">
+            <i data-lucide="ban" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="text-2xl font-bold text-rose-600" id="stat-cancelled-orders">0</div>
+        <p class="text-xs text-slate-500 mt-1" id="stat-cancelled-amount">0 € annulés</p>
+      </div>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+      <!-- Search Box -->
+      <div class="relative flex-1 max-w-md">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </div>
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="Rechercher un client, commande ou article..." 
+          class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+        />
+        <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Status Tabs & Sort -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-medium">
+          <button class="filter-tab active px-3 py-1.5 rounded-lg transition-all" data-status="all">Toutes</button>
+          <button class="filter-tab px-3 py-1.5 rounded-lg transition-all" data-status="en attente">En attente</button>
+          <button class="filter-tab px-3 py-1.5 rounded-lg transition-all" data-status="livré">Livrées</button>
+          <button class="filter-tab px-3 py-1.5 rounded-lg transition-all" data-status="annulé">Annulées</button>
+        </div>
+
+        <select id="sort-select" class="bg-slate-50 border border-slate-200 text-xs font-medium rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+          <option value="date-desc">Date (Plus récent)</option>
+          <option value="date-asc">Date (Plus ancien)</option>
+          <option value="amount-desc">Montant (Décroissant)</option>
+          <option value="amount-asc">Montant (Croissant)</option>
+          <option value="name-asc">Nom Client (A - Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Orders List / Table Container -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          Liste des commandes (<span id="filtered-count">0</span>)
+        </div>
+        <button id="btn-reset-data" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1 hover:underline">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Réinitialiser démo
+        </button>
+      </div>
+
+      <!-- Table (Desktop view) -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/75 text-[11px] font-bold uppercase text-slate-500 tracking-wider">
+              <th class="py-3.5 px-6">Réf. / Date</th>
+              <th class="py-3.5 px-6">Client</th>
+              <th class="py-3.5 px-6">Articles / Détails</th>
+              <th class="py-3.5 px-6 text-right">Montant Total</th>
+              <th class="py-3.5 px-6 text-center">Statut</th>
+              <th class="py-3.5 px-6 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body" class="divide-y divide-slate-100 text-sm">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16 px-4 text-center">
+        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-4">
+          <i data-lucide="inbox" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-800 mb-1">Aucune commande trouvée</h3>
+        <p class="text-sm text-slate-500 max-w-sm mb-5">Aucune commande ne correspond aux filtres de recherche ou vous n'avez pas encore créé de commandes.</p>
+        <button id="empty-add-btn" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une commande
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Modal -->
+  <div id="order-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs hidden p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900">Nouvelle Commande</h3>
+          <p class="text-xs text-slate-500">Remplissez les détails de la commande client</p>
+        </div>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="order-form" class="p-6 space-y-4">
+        <input type="hidden" id="form-order-id" />
+
+        <!-- Customer Name & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1" for="client-name">
+              Nom du client <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="client-name" 
+              required 
+              placeholder="Ex. Claire Fontaine"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1" for="client-email">
+              Email client
+            </label>
+            <input 
+              type="email" 
+              id="client-email" 
+              placeholder="client@domaine.fr"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        <!-- Items / Description -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1" for="order-items">
+            Articles commandés <span class="text-rose-500">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="order-items" 
+            required 
+            placeholder="Ex. 2x Chaise scandinave, 1x Lampe bois"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <!-- Amount & Status -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1" for="order-amount">
+              Montant TTC (€) <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="number" 
+              id="order-amount" 
+              step="0.01" 
+              min="0" 
+              required 
+              placeholder="129.90"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1" for="order-status">
+              Statut de la commande
+            </label>
+            <select 
+              id="order-status" 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+              <option value="en attente">⏳ En attente</option>
+              <option value="livré">✅ Livré</option>
+              <option value="annulé">❌ Annulé</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1" for="order-date">
+            Date de commande
+          </label>
+          <input 
+            type="date" 
+            id="order-date" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-xl transition">
+            Annuler
+          </button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
