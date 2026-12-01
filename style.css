@@ -1,0 +1,38 @@
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.filter-tab.active {
+  background-color: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+}
+
+.filter-tab:not(.active) {
+  color: #64748b;
+}
+
+.filter-tab:not(.active):hover {
+  color: #0f172a;
+}
+
+/* Subtle badge transitions */
+.badge-status {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Toast animations */
+@keyframes slideIn {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toast-enter {
+  animation: slideIn 0.25s ease-out forwards;
+}
